@@ -26,3 +26,30 @@
   .menu .menu-play, .menu .temple-keys { align-items: center; }
   .menu .levels-row { justify-content: center; }
 }
+
+/* character select */
+.temple-overlay.menu.has-chars { flex-direction: column; gap: 14px; padding: 18px 4vw; overflow: auto; justify-content: center; }
+.menu.has-chars .menu-info { max-width: 900px; text-align: center; }
+.menu.has-chars .menu-info h2 { font-size: clamp(2.4rem, 5.5vw, 4.4rem); margin: 0 0 6px; }
+.menu.has-chars .menu-info p { margin: 0 auto; }
+.char-row { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.char-card {
+  width: 250px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 12px 14px;
+  background: rgba(10, 6, 24, 0.85); border: 2px solid rgba(255, 255, 255, 0.18); border-radius: 6px; color: #fff; cursor: pointer;
+  text-align: center; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.char-card:hover { transform: translateY(-4px); border-color: #ff2bd6; }
+.char-card.on { border-color: #26ffcb; box-shadow: 0 0 0 3px #0b0b0b, 6px 6px 0 #ff2bd6; transform: translateY(-4px); }
+.char-portrait { width: 100%; height: auto; border-radius: 4px; background: #150a2e; }
+.char-name { font-family: Impact, "Arial Narrow Bold", "Arial Black", sans-serif; font-size: 1.7rem; letter-spacing: 0.08em; line-height: 1; }
+.char-role { color: #26ffcb; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.char-desc { font-size: 0.82rem; color: #cfcfcf; min-height: 3.4em; }
+.char-bars { width: 100%; display: grid; gap: 4px; }
+.char-bar { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.char-bar i { font-style: normal; text-align: left; color: #9aa4b2; }
+.char-bar b { display: block; height: 7px; background: rgba(255, 255, 255, 0.12); }
+.char-bar u { display: block; height: 100%; background: linear-gradient(90deg, #ff2bd6, #26ffcb); }
+.char-special { margin-top: 2px; font-size: 0.78rem; color: #ffe600; letter-spacing: 0.08em; text-transform: uppercase; }
+.menu.has-chars .menu-play { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 1000px; gap: 14px 22px; }
+.inline-keys { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 0.85rem; }
+@media (max-height: 820px) { .char-desc { display: none; } .char-card { width: 215px; } }

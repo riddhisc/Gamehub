@@ -15,7 +15,26 @@ const loadBest = (id, level) => {
   }
 };
 
-export default function ArcadeShell({ id, title, blurb, keys, hints, engine, hideCursor = true }) {
+function Portrait({ engine, id, on }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    let raf;
+    const t0 = performance.now();
+    const draw = (now) => {
+      const c = ref.current;
+      const ctx = c && c.getContext && c.getContext("2d");
+      if (ctx) engine.portrait(ctx, c.width, c.height, id, (now - t0) / 1000, on);
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [engine, id, on]);
+  return <canvas ref={ref} width={170} height={210} className="char-portrait" />;
+}
+
+const BARS = [["power", "Power"], ["speed", "Speed"], ["tough", "Tough"]];
+
+export default function ArcadeShell({ id, title, blurb, keys, hints, engine, hideCursor = true, characters }) {
   const canvasRef = useRef(null);
   const gRef = useRef(null);
   const phaseRef = useRef("ready");
@@ -30,6 +49,9 @@ export default function ArcadeShell({ id, title, blurb, keys, hints, engine, hid
   bestRef.current = best;
   useEffect(() => setBest(loadBest(id, level)), [id, level]);
   const [result, setResult] = useState(null);
+  const [char, setChar] = useState(characters ? characters[0].id : undefined);
+  const charRef = useRef(char);
+  charRef.current = char;
 
   const setPhaseBoth = useCallback((p) => {
     phaseRef.current = p;
@@ -42,7 +64,7 @@ export default function ArcadeShell({ id, title, blurb, keys, hints, engine, hid
       const d = { w: Math.round(window.innerWidth * dpr), h: Math.round(window.innerHeight * dpr) };
       dimRef.current = d;
       setDim(d);
-      if (!gRef.current) gRef.current = engine.newGame(levelRef.current, d.w, d.h);
+      if (!gRef.current) gRef.current = engine.newGame(levelRef.current, d.w, d.h, charRef.current);
       else engine.resize(gRef.current, d.w, d.h);
     };
     fit();
@@ -50,9 +72,14 @@ export default function ArcadeShell({ id, title, blurb, keys, hints, engine, hid
     return () => window.removeEventListener("resize", fit);
   }, [engine]);
 
+  const pickChar = (cid) => {
+    setChar(cid);
+    if (gRef.current && engine.setChar) engine.setChar(gRef.current, cid);
+  };
+
   const begin = useCallback(() => {
     const d = dimRef.current;
-    const g = engine.newGame(levelRef.current, d.w, d.h);
+    const g = engine.newGame(levelRef.current, d.w, d.h, charRef.current);
     g.started = true;
     gRef.current = g;
     setResult(null);
@@ -147,19 +174,46 @@ export default function ArcadeShell({ id, title, blurb, keys, hints, engine, hid
         <canvas ref={canvasRef} width={dim.w} height={dim.h} className="temple-canvas" role="img" aria-label={`${title}, a game.`} />
 
         {phase === "ready" && (
-          <div className="temple-overlay menu">
+          <div className={`temple-overlay menu ${characters ? "has-chars" : ""}`}>
             <div className="menu-info">
               <h2>{title}</h2>
               <p>{blurb}</p>
-              <ul className="temple-keys">
-                {keys.map(([k, what]) => (
-                  <li key={what}><kbd>{k}</kbd> {what}</li>
-                ))}
-              </ul>
+              {!characters && (
+                <ul className="temple-keys">
+                  {keys.map(([k, what]) => (
+                    <li key={what}><kbd>{k}</kbd> {what}</li>
+                  ))}
+                </ul>
+              )}
             </div>
+            {characters && (
+              <div className="char-row" role="radiogroup" aria-label="Choose your character">
+                {characters.map((c) => (
+                  <button key={c.id} role="radio" aria-checked={char === c.id} className={`char-card ${char === c.id ? "on" : ""}`} onClick={() => pickChar(c.id)}>
+                    <Portrait engine={engine} id={c.id} on={char === c.id} />
+                    <span className="char-name">{c.name}</span>
+                    <span className="char-role">{c.role}</span>
+                    <span className="char-desc">{c.desc}</span>
+                    <span className="char-bars">
+                      {BARS.map(([k, label]) => (
+                        <span key={k} className="char-bar"><i>{label}</i><b><u style={{ width: `${c.stats[k] * 20}%` }} /></b></span>
+                      ))}
+                    </span>
+                    <span className="char-special">Special: {c.special}</span>
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="menu-play">
               <Levels value={level} onChange={setLevel} hints={hints} />
-              <button className="btn btn-primary" onClick={begin}>Play</button>
+              <button className="btn btn-primary" onClick={begin}>{characters ? "Jack in" : "Play"}</button>
+              {characters && (
+                <ul className="temple-keys inline-keys">
+                  {keys.map(([k, what]) => (
+                    <li key={what}><kbd>{k}</kbd> {what}</li>
+                  ))}
+                </ul>
+              )}
               {best > 0 && <small>Best on {level}: {best}</small>}
             </div>
           </div>

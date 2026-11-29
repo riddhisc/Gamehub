@@ -42,9 +42,10 @@ export const CyberSiege = () => (
   <ArcadeShell
     id="cyber"
     engine={cyber}
+    characters={cyber.characters}
     title="Cyber Siege"
-    blurb="Neon rain, corporate drones and one last district to hold. Dash, shoot and blast your way through the waves, then take down the Warden."
-    keys={[["WASD", "move"], ["Mouse", "aim · hold click to shoot"], ["Space", "dash through bullets"], ["Q", "EMP blast"]]}
+    blurb="Night City is under lockdown. Choose your runner, hold the rain-soaked street against the corps, and bring down MECH-9."
+    keys={[["A D", "move"], ["W / Space", "jump"], ["Mouse", "aim · click to attack"], ["Shift", "dash"], ["Q", "special"]]}
     hints={{ easy: "More health, slower enemies.", medium: "The standard fight.", hard: "Tough, fast and unforgiving." }}
   />
 );
