@@ -12,6 +12,16 @@ const EMPTY = { done: {}, history: [] };
 
 const colorOf = (n) => PALETTE.find((c) => c.n === n);
 
+// The mouse pointer is a paintbrush dipped in the colour you picked.
+function brushCursor(hex) {
+  const svg =
+    "<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g transform='rotate(45 16 16)'>" +
+    "<rect x='14' y='1' width='4' height='13' rx='2' fill='#9a6a35' stroke='#2a1a0a' stroke-width='.8'/>" +
+    "<rect x='12.2' y='13' width='7.6' height='6.5' rx='1' fill='#d5d9e0' stroke='#444' stroke-width='.8'/>" +
+    `<path d='M12.4 19.5h7.2L17.4 29 16 30.5 14.6 29z' fill='${hex}' stroke='#111' stroke-width='1'/></g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 6 26, crosshair`;
+}
+
 // Your work is kept on this device, so leaving the game or reloading the page doesn't lose it.
 const SAVE_KEY = "gamehub-coloring-v1";
 
@@ -289,7 +299,7 @@ export default function ColoringBook({ intent, onExit }) {
         <div className="progress-bar" style={{ width: `${(filled / total) * 100}%` }} />
       </div>
 
-      <div className="canvas" tabIndex={0} role="region" aria-label={`${picture.name} picture. Scrolls when zoomed in.`}>
+      <div className="canvas" style={{ cursor: brushCursor(current.hex) }} tabIndex={0} role="region" aria-label={`${picture.name} picture. Scrolls when zoomed in.`}>
         <svg viewBox="0 0 400 400" style={{ width: `${zoom * 100}%` }}>
           {picture.regions.map((r) => {
             const isDone = Boolean(done[r.id]);
