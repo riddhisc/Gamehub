@@ -5,6 +5,7 @@ import { downloadPicture } from "./exportImage";
 import useRoom from "../../net/useRoom";
 import RoomBar from "../Room/RoomBar";
 import "./ColoringBook.css";
+import "./Party.css";
 
 const BLANK = "#f4f7f8";
 const ZOOMS = [1, 1.5, 2, 3];
@@ -144,6 +145,32 @@ export default function ColoringBook({ intent, onExit }) {
   const filled = picture.regions.filter((r) => done[r.id]).length;
   const finished = filled === total;
 
+  // finishing a picture starts a little celebration (not when you just open one that is already done)
+  const [party, setParty] = useState(false);
+  const wasFinished = useRef(finished);
+  const lastPic = useRef(pictureId);
+  useEffect(() => {
+    if (lastPic.current !== pictureId) {
+      lastPic.current = pictureId;
+      wasFinished.current = finished;
+      setParty(false);
+      return;
+    }
+    if (finished && !wasFinished.current) setParty(true);
+    wasFinished.current = finished;
+  }, [finished, pictureId]);
+  useEffect(() => {
+    if (!party) return undefined;
+    const onKey = (e) => e.key === "Escape" && setParty(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [party]);
+  const confetti = useMemo(
+    () => Array.from({ length: 80 }, (_, i) => ({ left: Math.random() * 100, delay: Math.random() * 1.6, dur: 2.8 + Math.random() * 2.6, color: PALETTE[i % PALETTE.length].hex, size: 6 + Math.random() * 9, spin: Math.random() * 720 - 360 })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [party]
+  );
+
   // how many parts of each colour are still empty
   const left = {};
   picture.regions.forEach((r) => {
@@ -203,6 +230,23 @@ export default function ColoringBook({ intent, onExit }) {
       const next =
         colours.find((c) => c.n > selected && left[c.n]) || colours.find((c) => c.n !== selected && left[c.n]);
       if (next) pickColour(next.n);
+    }
+  }
+
+  // on to the next picture that is not finished yet (or a fresh random one)
+  function nextPicture() {
+    setParty(false);
+    const at = allPictures.findIndex((p) => p.id === pictureId);
+    const order = [...allPictures.slice(at + 1), ...allPictures.slice(0, at)];
+    const open = order.find((p) => p.id !== "random" && Object.keys((art[p.id] || EMPTY).done).length < p.regions.length);
+    if (open) switchPicture(open.id);
+    else {
+      const next = newSeed(level);
+      setSeed(next);
+      setArt((all) => ({ ...all, random: EMPTY }));
+      setPictureId("random");
+      setMessage(null);
+      room.send("random", { seed: next });
     }
   }
 
@@ -412,6 +456,25 @@ export default function ColoringBook({ intent, onExit }) {
           {sureClear ? "Sure? Clear for both" : "Clear picture"}
         </button>
       </div>
+
+      {party && (
+        <div className="party" role="dialog" aria-modal="true" aria-label="Picture finished">
+          <div className="confetti" aria-hidden="true">
+            {confetti.map((c, i) => (
+              <i key={i} style={{ left: `${c.left}%`, width: c.size, height: c.size * 0.6, background: c.color, animationDelay: `${c.delay}s`, animationDuration: `${c.dur}s`, "--spin": `${c.spin}deg` }} />
+            ))}
+          </div>
+          <div className="party-card">
+            <h2>You did it!</h2>
+            <p>Your {picture.name} is finished, all {total} parts coloured in. It looks great.</p>
+            <div className="party-actions">
+              <button className="btn btn-primary" onClick={nextPicture} autoFocus>Try another one</button>
+              <button className="btn btn-ghost" onClick={save} disabled={saving}>{saving ? "Saving…" : "Download image"}</button>
+              <button className="btn btn-ghost" onClick={() => setParty(false)}>Keep admiring</button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
