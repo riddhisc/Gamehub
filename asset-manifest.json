@@ -1,17 +1,17 @@
 {
   "files": {
-    "main.css": "/Gamehub/static/css/main.23a2ad99.css",
+    "main.css": "/Gamehub/static/css/main.eafc605e.css",
     "main.js": "/Gamehub/static/js/main.93741688.js",
     "static/js/618.a450f731.chunk.js": "/Gamehub/static/js/618.a450f731.chunk.js",
     "static/js/453.b367cf4f.chunk.js": "/Gamehub/static/js/453.b367cf4f.chunk.js",
     "index.html": "/Gamehub/index.html",
-    "main.23a2ad99.css.map": "/Gamehub/static/css/main.23a2ad99.css.map",
+    "main.eafc605e.css.map": "/Gamehub/static/css/main.eafc605e.css.map",
     "main.93741688.js.map": "/Gamehub/static/js/main.93741688.js.map",
     "618.a450f731.chunk.js.map": "/Gamehub/static/js/618.a450f731.chunk.js.map",
     "453.b367cf4f.chunk.js.map": "/Gamehub/static/js/453.b367cf4f.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.23a2ad99.css",
+    "static/css/main.eafc605e.css",
     "static/js/main.93741688.js"
   ]
 }
