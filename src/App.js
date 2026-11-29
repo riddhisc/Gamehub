@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Hub from "./component/Hub/Hub";
 import { GAMES } from "./games";
 import { gameForCode, isValidCode, normaliseCode } from "./net/room";
@@ -52,16 +52,40 @@ function Fit({ children }) {
 // These two lay themselves out across the whole window instead.
 const OWN_LAYOUT = ["temple", "coloring", "ludo", "snake", "shooter", "racer", "breaker", "blocks", "cyber"];
 
+// After a reload, the browser still remembers which game was open.
+function savedGame() {
+  try {
+    const st = window.history.state;
+    return st && st.game ? { id: st.game } : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
-  const [open, setOpen] = useState(roomFromLink); // { id, intent } or null = show the hub
+  const [open, setOpen] = useState(() => roomFromLink() || savedGame()); // { id, intent } or null = show the hub
   const active = open && GAMES.find((g) => g.id === open.id);
 
+  // the browser's back and forward buttons move between the list and the games
+  useEffect(() => {
+    const onPop = (e) => setOpen(e.state && e.state.game ? { id: e.state.game } : null);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   if (!active) {
-    return <Hub games={GAMES} onPick={(id, intent) => setOpen({ id, intent })} />;
+    const pick = (id, intent) => {
+      window.history.pushState({ game: id }, "", `#${id}`);
+      setOpen({ id, intent });
+    };
+    return <Hub games={GAMES} onPick={pick} />;
   }
 
   const { Component } = active;
-  const back = () => setOpen(null);
+  const back = () => {
+    if (window.history.state && window.history.state.game) window.history.back();
+    else setOpen(null);
+  };
   return (
     <div className="app">
       <div className="topbar">

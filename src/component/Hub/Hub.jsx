@@ -1,22 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PlayTogether from "./PlayTogether";
 import Landing from "./Landing";
 import "./Hub.css";
 import "./HubTheme.css";
+import "./HubWide.css";
 
 // Show the landing screen once per visit; coming back from a game goes straight to the list.
 let seenLanding = false;
 
 export default function Hub({ games, onPick }) {
-  const [landing, setLanding] = useState(!seenLanding);
+  const [landing, setLanding] = useState(() => !seenLanding && !(window.history.state && window.history.state.hub === "list"));
   const featured = games.find((g) => g.featured);
   const premium = games.filter((g) => g.tier !== "basic");
   const basic = games.filter((g) => g.tier === "basic");
 
   const enter = (after) => {
     seenLanding = true;
+    window.history.pushState({ hub: "list" }, "", "#games");
     setLanding(false);
     if (after) setTimeout(after, 0);
+  };
+
+  // the browser's back button goes from the list to the start screen
+  useEffect(() => {
+    const onPop = (e) => setLanding(!(e.state && e.state.hub === "list"));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const goHome = () => {
+    if (window.history.state && window.history.state.hub === "list") window.history.back();
+    else setLanding(true);
   };
 
   if (landing) {
@@ -34,7 +47,7 @@ export default function Hub({ games, onPick }) {
     <div className="hub-wrap">
     <main className="hub">
       <nav className="hub-nav">
-        <button className="back" onClick={() => setLanding(true)}>
+        <button className="back" onClick={goHome}>
           <span aria-hidden="true">←</span> Home
         </button>
         <span className="hub-brand">THE <b>GAME HUB</b></span>

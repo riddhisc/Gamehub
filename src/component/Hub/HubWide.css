@@ -1,0 +1,18 @@
+/* The games list uses the whole screen width instead of a narrow column. */
+.hub { max-width: 1680px; padding-left: clamp(16px, 4vw, 72px); padding-right: clamp(16px, 4vw, 72px); }
+.hub-section .hub-grid { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }
+.hub-section + .hub-section .hub-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.hub-section-title { font-size: clamp(2rem, 4vw, 3.2rem); }
+
+/* the featured game is a wide banner: icon on the left, text on the right */
+@media (min-width: 900px) {
+  .game-card.featured {
+    display: grid; grid-template-columns: auto 1fr; column-gap: 40px; align-items: center; padding: 34px 44px;
+  }
+  .game-card.featured svg { grid-row: 1 / span 3; width: 130px; height: 130px; }
+  .game-card.featured .card-name, .game-card.featured .card-desc, .game-card.featured .card-meta { grid-column: 2; }
+  .game-card.featured .card-name { font-size: clamp(3rem, 6vw, 5.5rem); }
+  .game-card.featured .card-desc { font-size: 1.2rem; }
+}
+.game-card .card-desc { font-size: 1rem; }
+@media (min-width: 1400px) { .game-card:not(.featured):not(.basic) { padding: 26px; } }
